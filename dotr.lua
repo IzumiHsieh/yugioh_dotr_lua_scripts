@@ -68,7 +68,7 @@ function init_lcg_params()
 end
 
 function get_pos(seed)
-    local val = UInt64.new(1, 0)
+    local val = UInt64.new(0, 0)
     local pos = UInt64.new(0, 0)
     for i=1,63 do
         local mask = UInt64.new(0, 0)
