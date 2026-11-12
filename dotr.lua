@@ -3,6 +3,8 @@ local UInt64 = require("UInt64")
 local rng_seed_addr = 0x28f850
 local world_deck_addr = 0x0033f524
 local duel_deck_addr = 0x00317670
+local board_addr = 0x00318e60
+local units_addr = 0x00318280
 
 function mult32(a, b)
     local a1 = (a >> 16)
@@ -96,6 +98,8 @@ dofile 'card-table.lua'
 
 local show_cards = true
 local show_duel_cards = true
+local show_board = false
+local show_units = false
 
 function show_rng()
     local input = joypad.get()
@@ -124,9 +128,43 @@ function show_rng()
     if show_duel_cards then
         local cards = ''
         for i=0,39 do
-            cards = cards .. string.format('%2d: %s\n',i,cardlist[memory.read_u16_le(duel_deck_addr+2*i)])
+            cards = cards .. string.format('%2d: %s\n',i,cardlist[memory.read_u16_le(duel_deck_addr+2*i+0x350)])
         end
         gui.text(900, 100, cards)
+    end
+    if show_board then
+        local units = ''
+        for i=0,6 do
+            for j=0,6 do
+                local pos = 7*i + j
+                local unit = memory.read_u32_le(board_addr+28*pos)
+                units = units .. string.format('%x', unit) .. ' '
+            end
+            units = units .. '\n'
+        end
+        gui.text(10, 100, units)
+        local terrain = ''
+        for i=0,6 do
+            for j=0,6 do
+                local pos = 7*i + j
+                local field = memory.read_u8(board_addr+28*pos+22)
+                terrain = terrain .. string.format('%d', field) .. ' '
+            end
+            terrain = terrain .. '\n'
+        end
+        gui.text(10, 300, terrain)
+    end
+    if show_units then
+        local slots = ''
+        for i=0,1 do
+            for j=0,10 do
+                local pos = 11*i + j
+                local slot = memory.read_u8(units_addr+pos*0x5C+0x45)
+                slots = slots .. slot .. ' '
+            end
+            slots = slots .. '\n'
+        end
+        gui.text(10, 500, slots)
     end
 end
 
